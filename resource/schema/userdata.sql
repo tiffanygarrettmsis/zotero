@@ -1,4 +1,4 @@
--- 123
+-- 124
 
 -- Copyright (c) 2009 Center for History and New Media
 --                    George Mason University, Fairfax, Virginia, USA
@@ -269,6 +269,9 @@ CREATE TABLE creators (
     firstName TEXT,
     lastName TEXT,
     fieldMode INT,
+    orcid TEXT,
+    affiliation TEXT,
+    email TEXT,
     UNIQUE (lastName, firstName, fieldMode)
 );
 
