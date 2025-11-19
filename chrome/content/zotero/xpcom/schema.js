@@ -3478,6 +3478,19 @@ Zotero.Schema = new function () {
 			else if (i == 123) {
 				await Zotero.DB.queryAsync("CREATE INDEX itemData_valueID ON itemData(valueID)");
 			}
+			else if (i == 124) {
+				// Add columns to creators table
+				let columns = await Zotero.DB.columnQueryAsync("PRAGMA table_info(creators)");
+				if (columns.indexOf('orcid') == -1) {
+					await Zotero.DB.queryAsync("ALTER TABLE creators ADD COLUMN orcid TEXT");
+				}
+				if (columns.indexOf('affiliation') == -1) {
+					await Zotero.DB.queryAsync("ALTER TABLE creators ADD COLUMN affiliation TEXT");
+				}
+				if (columns.indexOf('email') == -1) {
+					await Zotero.DB.queryAsync("ALTER TABLE creators ADD COLUMN email TEXT");
+				}
+			}
 			
 			// If breaking compatibility or doing anything dangerous, clear minorUpdateFrom
 		}

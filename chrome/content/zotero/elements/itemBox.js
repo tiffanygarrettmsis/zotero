@@ -1194,6 +1194,10 @@
 			
 			rowData.appendChild(firstlast);
 
+			this.addCreatorExtraRow('ORCID', creatorData ? creatorData.orcid : '', rowIndex, rowData);
+			this.addCreatorExtraRow('Affiliation', creatorData ? creatorData.affiliation : '', rowIndex, rowData);
+			this.addCreatorExtraRow('Email', creatorData ? creatorData.email : '', rowIndex, rowData);
+
 			// Switch creator type button
 			var switchCreatorModeButton = document.createXULElement('toolbarbutton');
 			switchCreatorModeButton.setAttribute("class", "zotero-clicky zotero-clicky-switch-type show-on-hover no-display");
@@ -1353,6 +1357,22 @@
 			// Refresh creator buttons status, e.g. to disable + button of a row that just added
 			// a new creator
 			this._updateCreatorButtonsStatus();
+		}
+
+		addCreatorExtraRow(label, value, rowIndex, rowData) {
+			var row = document.createElement('div');
+			row.className = 'creator-extra-row';
+			var rowLabel = document.createElement('div');
+			rowLabel.className = 'meta-label';
+			rowLabel.textContent = label;
+			var rowValue = document.createElement('div');
+			rowValue.className = 'meta-data';
+			var fieldName = 'creator-' + rowIndex + '-' + label.toLowerCase();
+			var valueElem = this.createFieldValueElement(value, fieldName);
+			rowValue.appendChild(valueElem);
+			row.appendChild(rowLabel);
+			row.appendChild(rowValue);
+			rowData.appendChild(row);
 		}
 		
 		addMoreCreatorsRow(num) {
@@ -2317,7 +2337,10 @@
 				fieldMode: fieldMode ? parseInt(fieldMode) : 0,
 				creatorTypeID: parseInt(typeID),
 				position: position,
-				isUnsaved: isUnsavedRow
+				isUnsaved: isUnsavedRow,
+				orcid: row.querySelector('[fieldname$="-orcid"]')?.value.trim() ?? '',
+				affiliation: row.querySelector('[fieldname$="-affiliation"]')?.value.trim() ?? '',
+				email: row.querySelector('[fieldname$="-email"]')?.value.trim() ?? ''
 			};
 			
 			return fields;

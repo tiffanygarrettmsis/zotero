@@ -25,7 +25,7 @@
 
 
 Zotero.Creators = new function () {
-	this.fields = ['firstName', 'lastName', 'fieldMode'];
+	this.fields = ['firstName', 'lastName', 'fieldMode', 'orcid', 'affiliation', 'email'];
 	this.totes = 0;
 	
 	var _cache = {};
@@ -41,7 +41,10 @@ Zotero.Creators = new function () {
 					// Avoid "DB column 'name' not found" warnings from the DB row Proxy
 					firstName: row.firstName,
 					lastName: row.lastName,
-					fieldMode: row.fieldMode
+					fieldMode: row.fieldMode,
+					orcid: row.orcid,
+					affiliation: row.affiliation,
+					email: row.email
 				});
 			}
 			catch (e) {
@@ -102,16 +105,16 @@ Zotero.Creators = new function () {
 		Zotero.DB.requireTransaction();
 		data = this.cleanData(data);
 		var sql = "SELECT creatorID FROM creators WHERE "
-			+ "firstName=? AND lastName=? AND fieldMode=?";
+			+ "firstName=? AND lastName=? AND fieldMode=? AND orcid=? AND affiliation=? AND email=?";
 		var id = await Zotero.DB.valueQueryAsync(
-			sql, [data.firstName, data.lastName, data.fieldMode]
+			sql, [data.firstName, data.lastName, data.fieldMode, data.orcid, data.affiliation, data.email]
 		);
 		if (!id && create) {
 			id = Zotero.ID.get('creators');
-			let sql = "INSERT INTO creators (creatorID, firstName, lastName, fieldMode) "
-				+ "VALUES (?, ?, ?, ?)";
+			let sql = "INSERT INTO creators (creatorID, firstName, lastName, fieldMode, orcid, affiliation, email) "
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?)";
 			await Zotero.DB.queryAsync(
-				sql, [id, data.firstName, data.lastName, data.fieldMode]
+				sql, [id, data.firstName, data.lastName, data.fieldMode, data.orcid, data.affiliation, data.email]
 			);
 			_cache[id] = data;
 		}
@@ -169,7 +172,10 @@ Zotero.Creators = new function () {
 		return data1.lastName === data2.lastName
 			&& data1.firstName === data2.firstName
 			&& data1.fieldMode === data2.fieldMode
-			&& data1.creatorTypeID === data2.creatorTypeID;
+			&& data1.creatorTypeID === data2.creatorTypeID
+			&& data1.orcid === data2.orcid
+			&& data1.affiliation === data2.affiliation
+			&& data1.email === data2.email;
 	},
 	
 	
@@ -201,7 +207,10 @@ Zotero.Creators = new function () {
 		var cleanedData = {
 			fieldMode: 0,
 			firstName: '',
-			lastName: ''
+			lastName: '',
+			orcid: '',
+			affiliation: '',
+			email: ''
 		};
 		for (let i=0; i<this.fields.length; i++) {
 			let field = this.fields[i];
